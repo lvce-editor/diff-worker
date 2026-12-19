@@ -11,3 +11,9 @@ test('computeInnerChanges command', () => {
     rightRanges: [{ end: 10, lineIndex: 0, start: 6 }],
   })
 })
+
+test('computeLineDiff command', () => {
+  expect(CommandMap.commandMap['Diff.computeLineDiff'](['a', 'c'], ['a', 'b', 'c'])).toEqual([
+    { modifiedEnd: 2, modifiedStart: 1, originalEnd: 1, originalStart: 1 },
+  ])
+})
