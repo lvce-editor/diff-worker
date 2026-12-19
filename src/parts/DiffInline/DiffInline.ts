@@ -1,6 +1,9 @@
 import * as Assert from '../Assert/Assert.ts'
 import * as Diff from '../Diff/Diff.ts'
+import type { DiffOptions } from '../DiffOptions/DiffOptions.ts'
+import * as DiffOptionsModule from '../DiffOptions/DiffOptions.ts'
 import * as DiffType from '../DiffType/DiffType.ts'
+import * as GetComparableLines from '../GetComparableLines/GetComparableLines.ts'
 import type { InlineDiffItem } from '../InlineDiffItem/InlineDiffItem.ts'
 
 const getAlignedIndex = (entry: Diff.AlignmentEntry | undefined): number => {
@@ -46,12 +49,16 @@ const addChangedBlock = (
   }
 }
 
-export const diffInline = (linesLeft: readonly string[], linesRight: readonly string[]): readonly InlineDiffItem[] => {
+export const diffInline = (linesLeft: readonly string[], linesRight: readonly string[], options?: DiffOptions): readonly InlineDiffItem[] => {
   Assert.array(linesLeft)
   Assert.array(linesRight)
   const lengthLeft = linesLeft.length
   const lengthRight = linesRight.length
-  const { na } = Diff.getAlignmentMaps(linesLeft, linesRight)
+  const ignoreTrimWhitespace = DiffOptionsModule.getIgnoreTrimWhitespace(options)
+  const { na } = Diff.getAlignmentMaps(
+    GetComparableLines.getComparableLines(linesLeft, ignoreTrimWhitespace),
+    GetComparableLines.getComparableLines(linesRight, ignoreTrimWhitespace),
+  )
   const matches: Array<{ leftIndex: number; rightIndex: number }> = []
 
   for (let rightIndex = 0; rightIndex < na.length; rightIndex++) {
