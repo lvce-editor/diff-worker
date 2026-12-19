@@ -1,7 +1,10 @@
 // Based on https://johnresig.com/projects/javascript-diff-algorithm/ by John Resig (License MIT)
 
 import type { Change } from '../Change/Change.ts'
+import type { DiffOptions } from '../DiffOptions/DiffOptions.ts'
+import * as DiffOptionsModule from '../DiffOptions/DiffOptions.ts'
 import * as DiffType from '../DiffType/DiffType.ts'
+import * as GetComparableLines from '../GetComparableLines/GetComparableLines.ts'
 import * as MakeDiffMap from '../MakeDiffMap/MakeDiffMap.ts'
 
 export type AlignmentEntry =
@@ -188,11 +191,16 @@ export const getAlignmentMaps = (
 export const diff = (
   linesA: readonly string[],
   linesB: readonly string[],
+  options?: DiffOptions,
 ): {
   changesLeft: readonly Change[]
   changesRight: readonly Change[]
 } => {
-  const { oa, na } = getAlignmentMaps(linesA, linesB)
+  const ignoreTrimWhitespace = DiffOptionsModule.getIgnoreTrimWhitespace(options)
+  const { oa, na } = getAlignmentMaps(
+    GetComparableLines.getComparableLines(linesA, ignoreTrimWhitespace),
+    GetComparableLines.getComparableLines(linesB, ignoreTrimWhitespace),
+  )
 
   const changesRight: Change[] = []
   const changesLeft: Change[] = []
