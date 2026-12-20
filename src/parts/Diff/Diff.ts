@@ -5,6 +5,7 @@ import type { DiffOptions } from '../DiffOptions/DiffOptions.ts'
 import * as DiffOptionsModule from '../DiffOptions/DiffOptions.ts'
 import * as DiffType from '../DiffType/DiffType.ts'
 import * as GetComparableLines from '../GetComparableLines/GetComparableLines.ts'
+import { getIncreasingMatches } from '../GetIncreasingMatches/GetIncreasingMatches.ts'
 import * as MakeDiffMap from '../MakeDiffMap/MakeDiffMap.ts'
 
 export type AlignmentEntry =
@@ -115,7 +116,7 @@ const getLocalMatches = (na: AlignmentEntry[], oa: AlignmentEntry[]): Array<{ le
       })
     }
   }
-  return matches
+  return [...getIncreasingMatches(matches)]
 }
 
 const alignRange = (
